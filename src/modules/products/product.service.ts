@@ -1,10 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { NotFoundException } from '../../shared/exceptions/api-exception';
 import { PrismaService } from '@prisma/prisma.service';
 import {
   CreateProductDto,
   ProductResponseDto,
   UpdateProductDto,
 } from './dtos/product.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ProductsService {
@@ -24,9 +26,10 @@ export class ProductsService {
   }
 
   async findAll(): Promise<ProductResponseDto[]> {
+    console.log('findAll');
     return this.prisma.product.findMany({
       where: { isActive: true },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: Prisma.SortOrder.desc },
     });
   }
 
@@ -74,7 +77,7 @@ export class ProductsService {
         category: { equals: category, mode: 'insensitive' },
         isActive: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: Prisma.SortOrder.desc },
     });
   }
 
@@ -89,7 +92,7 @@ export class ProductsService {
         ],
         isActive: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: Prisma.SortOrder.desc },
     });
   }
 }

@@ -23,24 +23,41 @@ import {
   UpdateProductDto,
   ProductResponseDto,
 } from './dtos/product.dto';
+import {
+  ApiResponseDto,
+  ErrorResponseDto,
+} from '../../shared/dtos/api-response.dto';
+import { ResponseService } from '../../shared/services/response-service/response-service.service';
+import { PRODUCT_MESSAGES } from '../types/constants';
 
 @ApiTags('products')
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(
+    private readonly productsService: ProductsService,
+    private readonly responseService: ResponseService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new product' })
   @ApiResponse({
     status: 201,
     description: 'Product created successfully',
-    type: ProductResponseDto,
+    type: ApiResponseDto<ProductResponseDto>,
   })
-  @ApiResponse({ status: 400, description: 'Bad request' })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request',
+    type: ErrorResponseDto,
+  })
   async create(
     @Body() createProductDto: CreateProductDto,
-  ): Promise<ProductResponseDto> {
-    return this.productsService.create(createProductDto);
+  ): Promise<ApiResponseDto<ProductResponseDto>> {
+    const product = await this.productsService.create(createProductDto);
+    return this.responseService.createResponse(
+      product,
+      PRODUCT_MESSAGES.CREATE_SUCCESS_MESSAGE,
+    );
   }
 
   @Get()
@@ -48,10 +65,14 @@ export class ProductsController {
   @ApiResponse({
     status: 200,
     description: 'Products retrieved successfully',
-    type: [ProductResponseDto],
+    type: ApiResponseDto<ProductResponseDto[]>,
   })
-  async findAll(): Promise<ProductResponseDto[]> {
-    return this.productsService.findAll();
+  async findAll(): Promise<ApiResponseDto<ProductResponseDto[]>> {
+    const products = await this.productsService.findAll();
+    return this.responseService.createResponse(
+      products,
+      PRODUCT_MESSAGES.GET_ALL_SUCCESS_MESSAGE,
+    );
   }
 
   @Get('search')
@@ -60,12 +81,16 @@ export class ProductsController {
   @ApiResponse({
     status: 200,
     description: 'Products found',
-    type: [ProductResponseDto],
+    type: ApiResponseDto<ProductResponseDto[]>,
   })
   async searchProducts(
     @Query('q') query: string,
-  ): Promise<ProductResponseDto[]> {
-    return this.productsService.searchProducts(query);
+  ): Promise<ApiResponseDto<ProductResponseDto[]>> {
+    const products = await this.productsService.searchProducts(query);
+    return this.responseService.createResponse(
+      products,
+      PRODUCT_MESSAGES.SEARCH_SUCCESS_MESSAGE,
+    );
   }
 
   @Get('category/:category')
@@ -74,12 +99,16 @@ export class ProductsController {
   @ApiResponse({
     status: 200,
     description: 'Products found',
-    type: [ProductResponseDto],
+    type: ApiResponseDto<ProductResponseDto[]>,
   })
   async findByCategory(
     @Param('category') category: string,
-  ): Promise<ProductResponseDto[]> {
-    return this.productsService.findByCategory(category);
+  ): Promise<ApiResponseDto<ProductResponseDto[]>> {
+    const products = await this.productsService.findByCategory(category);
+    return this.responseService.createResponse(
+      products,
+      PRODUCT_MESSAGES.GET_BY_CATEGORY_SUCCESS_MESSAGE,
+    );
   }
 
   @Get(':id')
@@ -88,11 +117,19 @@ export class ProductsController {
   @ApiResponse({
     status: 200,
     description: 'Product found',
-    type: ProductResponseDto,
+    type: ApiResponseDto<ProductResponseDto>,
   })
-  @ApiResponse({ status: 404, description: 'Product not found' })
-  async findOne(@Param('id') id: string): Promise<ProductResponseDto> {
-    return this.productsService.findOne(id);
+  @ApiResponse({
+    status: 404,
+    description: 'Product not found',
+    type: ErrorResponseDto,
+  })
+  async findOne(@Param('id') id: string): Promise<any> {
+    const product = await this.productsService.findOne(id);
+    return this.responseService.createResponse(
+      product,
+      PRODUCT_MESSAGES.GET_BY_ID_SUCCESS_MESSAGE,
+    );
   }
 
   @Patch(':id')
@@ -101,14 +138,22 @@ export class ProductsController {
   @ApiResponse({
     status: 200,
     description: 'Product updated successfully',
-    type: ProductResponseDto,
+    type: ApiResponseDto<ProductResponseDto>,
   })
-  @ApiResponse({ status: 404, description: 'Product not found' })
+  @ApiResponse({
+    status: 404,
+    description: 'Product not found',
+    type: ErrorResponseDto,
+  })
   async update(
     @Param('id') id: string,
     @Body() updateProductDto: UpdateProductDto,
-  ): Promise<ProductResponseDto> {
-    return this.productsService.update(id, updateProductDto);
+  ): Promise<any> {
+    const product = await this.productsService.update(id, updateProductDto);
+    return this.responseService.createResponse(
+      product,
+      PRODUCT_MESSAGES.UPDATE_SUCCESS_MESSAGE,
+    );
   }
 
   @Delete(':id')
